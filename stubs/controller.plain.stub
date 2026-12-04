@@ -1,0 +1,30 @@
+<?php
+
+namespace {{ namespace }};
+
+use {{ rootNamespace }}Http\Controllers\Controller;
+
+use Throwable;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use App\Manager\Traits\CommonResponse;
+
+class {{ class }} extends Controller
+{
+    use CommonResponse;
+
+    public function getCountryList(Request $request): JsonResponse
+    {
+        try {
+            $countries = (new Country())->getCountryListAssoc($request);
+            $this->status_code = $this->status_code_success;
+            $this->data = $countries;
+        } catch (Throwable $throwable) {
+            app_error_log('COUNTRY_LIST_FETCH_FAILED', $throwable, 'error');
+            $this->status_message = $throwable->getMessage();
+            $this->status = false;
+            $this->status_code = $this->status_code_failed;
+        }
+        return $this->commonApiResponse();
+    }
+}

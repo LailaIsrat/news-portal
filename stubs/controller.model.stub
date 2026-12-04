@@ -1,0 +1,150 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Routing\Controllers\HasMiddleware;
+use {{ namespacedModel }};
+use {{ rootNamespace }}Http\Controllers\Controller;
+use {{ namespacedRequests }}
+use App\Manager\AccessControl\AccessControlTrait;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+class {{ class }} extends Controller
+{
+
+    public static string $route = '{{ modelVariable }}';
+
+
+   /**
+    * Display a listing of the resource.
+    */
+   final public function index(Request $request): View
+   {
+       $cms_content = [
+           'module'       => '{{ model }}',
+           'module_url'   => route(self::$route . '.index'),
+           'active_title' => __('{{ model }} List'),
+           'button_type'  => 'create',
+           'button_title' => __('Create New {{ model }}'),
+           'button_url'   => route(self::$route . '.create'),
+           'modal_target' => '#create{{ model }}Modal',
+       ];
+       ${{modelVariable}}s   = (new {{model}}())->get{{model}}List($request);
+       $search      = $request->all();
+       $columns               = [
+            'name'             => 'Name',
+            'status'           => 'Status',
+            'created_at'       => 'Created At',
+            'updated_at'       => 'Updated At',
+        ];
+       return view('backend.modules.{{modelVariable}}.index', compact('cms_content', '{{modelVariable}}s', 'search','columns'));
+   }
+
+   /**
+    * Show the form for creating a new resource.
+    */
+   final public function create(): View
+   {
+       $cms_content = [
+           'module'       => '{{ model }}',
+           'module_url'   => route(self::$route . '.index'),
+           'active_title' => __('Create New {{ model }}'),
+           'button_type'  => 'list',
+           'button_title' => __('Go Back to List'),
+           'button_url'   => route(self::$route . '.index'),
+       ];
+       return view('backend.modules.{{modelVariable}}.create', compact('cms_content'));
+   }
+
+   /**
+    * Store a newly created resource in storage.
+    */
+   final public function store({{ storeRequest }} $request): RedirectResponse
+   {
+       try {
+            DB::beginTransaction();
+            (new {{model}}())->store{{model}}($request);
+            success_alert(__('{{model}} Created Successfully'));
+            DB::commit();
+       } catch (Throwable $throwable) {
+           app_error_log('{{modelVariable}}_CREATED_FAILED', $throwable, 'error');
+           failed_alert($throwable->getMessage());
+           return redirect()->back()->withInput();
+       }
+       return redirect()->route(self::$route . '.index');
+   }
+
+   /**
+    * Display the specified resource.
+    */
+   final public function show({{ model }} ${{ modelVariable }}): View
+   {
+       $cms_content = [
+           'module'       => '{{ model }}',
+           'module_url'   => route(self::$route . '.index'),
+           'active_title' => __('General Details'),
+           'button_type'  => 'list',
+           'button_title' => __('Go Back to List'),
+           'button_url'   => route(self::$route . '.index'),
+       ];
+       ${{ modelVariable }}->load([
+            'createdBy:id,name',
+            'updatedBy:id,name'
+        ]);
+       return view('backend.modules.{{modelVariable}}.show', compact('cms_content', '{{modelVariable}}'));
+   }
+
+   /**
+    * Show the form for editing the specified resource.
+    */
+   final public function edit({{ model }} ${{ modelVariable }}): View
+   {
+       $cms_content = [
+           'module'       => '{{ model }}',
+           'module_url'   => route(self::$route . '.index'),
+           'active_title' => __('Edit {{model}}'),
+           'button_type'  => 'list',
+           'button_title' => __('Go Back to List'),
+           'button_url'   => route(self::$route . '.index'),
+       ];
+       return view('backend.modules.{{ modelVariable }}.edit', compact('cms_content', '{{ modelVariable }}'));
+   }
+
+   /**
+    * Update the specified resource in storage.
+    */
+   final public function update({{ updateRequest }} $request, {{ model }} ${{ modelVariable }}):RedirectResponse
+   {
+       try {
+           DB::beginTransaction();
+           (new {{model}}())->update{{model}}($request, ${{modelVariable}});
+           success_alert(__('{{model}} Updated Successfully'));
+           DB::commit();
+       } catch (Throwable $throwable) {
+           app_error_log('{{modelVariable}}_UPDATED_FAILED', $throwable, 'error');
+           failed_alert($throwable->getMessage());
+           return redirect()->back()->withInput();
+       }
+       return redirect()->route(self::$route . '.index');
+   }
+
+   /**
+    * Remove the specified resource from storage.
+    */
+   final public function destroy({{ model }} ${{ modelVariable }}): RedirectResponse
+   {
+       try {
+           (new {{model}}())->delete{{model}}(${{modelVariable}});
+           success_alert(__('{{model}} Deleted Successfully'));
+       } catch (Throwable $throwable) {
+           app_error_log('{{modelVariable}}_DELETED_FAILED', $throwable, 'error');
+           failed_alert($throwable->getMessage());
+           return redirect()->back();
+       }
+       return redirect()->route(self::$route . '.index');
+   }
+}

@@ -1,0 +1,132 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ factoryImport }}
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\Request;
+use Spatie\Permission\Traits\HasRoles;
+use App\Manager\Constants\GlobalConstants;
+use App\Manager\ImageUploadManager;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Support\Facades\Auth;
+
+class {{ class }} extends Model
+{
+    use HasFactory, HasRoles, SoftDeletes, LogsActivity;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ArticleStatus::class,
+        ];
+    }
+
+
+    //public const STATUS_ACTIVE = 1;
+    //public const STATUS_INACTIVE = 2;
+
+    //public const STATUS_LIST = [
+        //self::STATUS_ACTIVE   => 'Active',
+        //self::STATUS_INACTIVE => 'Inactive',
+    //];
+
+    public const IMAGE_PATH = 'uploads/{{ class }}/'; //change it according to your needs
+
+    final public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['*'])
+            ->logOnlyDirty()
+            ->setDescriptionForEvent(fn(string $eventName) => "This model has been {$eventName}")
+            ->dontSubmitEmptyLogs();
+    }
+
+    public function get{{ class }}List(Request $request, array|null $columns = null)
+    {
+        $query = self::query();
+        if ($columns) {
+            $query->select($columns);
+        }
+        if ($request->input('name')) {
+            $query->where('name', 'like', '%' . $request->input('name') . '%');
+        }
+
+        if ($request->input('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->input('order_by_column')) {
+            $direction = $request->input('order_by', 'asc');
+            $query->orderBy($request->input('order_by_column', 'id'), $direction);
+        } else {
+            $query->orderByDesc('id');
+        }
+        return $query->paginate($request->input('per_page', GlobalConstants::DEFAULT_PAGINATION));
+    }
+
+
+    private function prepareData(Request $request, {{ class }} ${{ class }} = null): array
+    {
+        $data = [
+            'status' => $request->input('status'),
+        ];
+        if (${{ class }}) {
+            $data['updated_by'] = Auth::id();
+        } else {
+            $data['created_by'] = Auth::id();
+        }
+        if ($request->hasFile('image')) {
+            if (${{ class }} && ${{ class }}->image) {
+                ImageUploadManager::deletePhoto(self::IMAGE_PATH . ${{ class }}->image);
+            }
+            $data['image'] = (new ImageUploadManager())
+                ->file($request->file('image'))
+                ->name($request->input('slug') . '-image')
+                ->path(self::IMAGE_PATH)
+                ->auto_size()
+                ->upload();
+        }
+        return $data;
+    }
+
+    final public function store{{ class }}(Request $request): Model
+    {
+        return self::query()->create($this->prepareData($request));
+    }
+
+    public function update{{ class }}(Request $request, {{ class }} ${{ class }})
+    {
+        return ${{ class }}->update($this->prepareData($request, ${{ class }}));
+    }
+
+    public function delete{{ class }}({{ class }} ${{ class }}): void
+    {
+        
+        ${{ class }}->activities()->delete();
+        if (${{ class }} && ${{ class }}->image) {
+            ImageUploadManager::deletePhoto(self::IMAGE_PATH . ${{ class }}->image);
+        }
+        ${{ class }}->update(['deleted_by' => Auth::id()]);
+        ${{ class }}->delete();
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by', 'id');
+    }
+
+}
