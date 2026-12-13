@@ -19,9 +19,10 @@ return new class extends Migration
 
             $table->string('name')->nullable();
             $table->string('slug')->nullable()->index();
-            $table->string('image')->nullable();
-            $table->text('description')->nullable();
-            $table->tinyInteger('status')->nullable()->index();
+            $table->string('icon')->nullable();
+            $table->text('svg_icon')->nullable();
+            $table->unsignedTinyInteger('icon_type')->comment('1=Font Icon, 2=SVG Icon');
+            $table->unsignedTinyInteger('status')->nullable()->index();
             $table->timestamps();
             $table->softDeletes();
         });

@@ -1,6 +1,7 @@
 @php
     use App\Manager\Constants\SidebarManager;
     use App\Manager\Constants\PermissionManager;
+    use App\Models\RoleExtended;
 @endphp
 
 <div id="layoutSidenav_nav">
@@ -15,6 +16,12 @@
                     </div>
                     Dashboard
                 </a>
+
+
+                @if (PermissionManager::canAccessModule('social-media'))
+                    <a class="nav-link {!! SidebarManager::isLinkActive('social-media') ? 'active' : '' !!}" href="{{ route('social-media.index') }}">Social
+                        Media</a>
+                @endif
                 <div class="sb-sidenav-menu-heading">Interface</div>
 
                 {{-- review --}}
@@ -28,7 +35,8 @@
                 @endif --}}
 
                 {{-- Role & Permissions (Super Admin Only) --}}
-                {{-- @if (auth()->user()->hasRole('Super Admin'))
+                {{-- @if (auth()->user()->hasRole('Super Admin')) --}}
+                @if (auth()->user()->hasRole(RoleExtended::ROLE_SUPER_ADMIN))
                     <div>
                         <a class="nav-link {!! SidebarManager::isLinkActive('roleDependency') ? 'active' : 'collapsed' !!}" href="#" data-bs-toggle="collapse"
                             data-bs-target="#collapseLayoutsRoleDependency" aria-expanded="{!! SidebarManager::isSectionActive('roleDependency') ? 'true' : 'false' !!}"
@@ -48,24 +56,22 @@
                                 <a class="nav-link {!! SidebarManager::isLinkActive('role') ? 'active' : '' !!}" href="{{ route('role.index') }}">
                                     Roles
                                 </a>
-                                <a class="nav-link {!! SidebarManager::isLinkActive('role-assign') ? 'active' : '' !!}" href="{{ route('role-assign') }}"></i>
+                                {{-- <a class="nav-link {!! SidebarManager::isLinkActive('role-assign') ? 'active' : '' !!}" href="{{ route('role-assign') }}"></i>
                                     Assign Roles
-                                </a>
-                                <a class="nav-link {!! SidebarManager::isLinkActive('role-permission') ? 'active' : '' !!}"
-                                    href="{{ route('role-permission.index') }}">
+                                </a> --}}
+                                <a class="nav-link {!! SidebarManager::isLinkActive('role-permission') ? 'active' : '' !!}" href="{{ route('role-permission.index') }}">
                                     Role Permissions
                                 </a>
                             </nav>
                         </div>
                     </div>
-                @endif --}}
+                @endif
 
                 {{-- ACCESSORY --}}
                 {{-- @if (PermissionManager::canAccessModule('settings') || PermissionManager::canAccessModule('social-media') || PermissionManager::canAccessModule('country') || PermissionManager::canAccessModule('page') || PermissionManager::canAccessModule('newsletter'))
                     <div>
                         <a class="nav-link {!! SidebarManager::isLinkActive('accessoryDependency') ? 'active' : 'collapsed' !!}" href="#" data-bs-toggle="collapse"
-                            data-bs-target="#collapseLayoutsAccessoryDependency"
-                            aria-expanded="{!! SidebarManager::isSectionActive('accessoryDependency') ? 'true' : 'false' !!}"
+                            data-bs-target="#collapseLayoutsAccessoryDependency" aria-expanded="{!! SidebarManager::isSectionActive('accessoryDependency') ? 'true' : 'false' !!}"
                             aria-controls="collapseLayoutsAccessoryDependency">
                             <div class="sb-nav-link-icon">
                                 <i class="ri-emphasis icon-color"></i>

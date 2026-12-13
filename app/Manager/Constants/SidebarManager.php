@@ -22,7 +22,7 @@ class SidebarManager
         // Settings
         // 'accessoryDependency' => ['settings.*', 'social-media.*', 'country.*', 'page.*', 'newsletter.*'],
         // 'settings'            => ['settings.*'],
-        // 'social-media'        => ['social-media.*'],
+        'social-media'        => ['social-media.*'],
         // 'country'             => ['country.*'],
         // 'page'                => ['page.*'],
         // 'newsletter'          => ['newsletter.*'],

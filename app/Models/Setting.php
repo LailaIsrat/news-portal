@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-use App\Enum\CommonStatus;
-use App\Manager\Constants\GlobalConstants;
 use App\Manager\ImageUploadManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,18 +72,18 @@ class Setting extends Model
         }
 
         // social media
-        if ($request->has('social_medias')) {
-            $socialMedias = $request->input('social_medias');
-            foreach ($socialMedias as $socialMediaData) {
-                (new SettingSocialMedia)->createOrUpdate(
-                    $setting->id,
-                    $socialMediaData['social_media_id'],
-                    $socialMediaData['social_media_link'],
-                    1
-                );
-            }
-            $setting->settingSocialMedia()->whereNotIn('social_media_id', collect($socialMedias)->pluck('social_media_id'))->delete();
-        }
+        // if ($request->has('social_medias')) {
+        //     $socialMedias = $request->input('social_medias');
+        //     foreach ($socialMedias as $socialMediaData) {
+        //         (new SettingSocialMedia)->createOrUpdate(
+        //             $setting->id,
+        //             $socialMediaData['social_media_id'],
+        //             $socialMediaData['social_media_link'],
+        //             1
+        //         );
+        //     }
+        //     $setting->settingSocialMedia()->whereNotIn('social_media_id', collect($socialMedias)->pluck('social_media_id'))->delete();
+        // }
         $updatedSetting = self::updateOrCreate(
             ['id' => $setting->id ?? null],
             $data
@@ -126,8 +125,8 @@ class Setting extends Model
     {
         return $this->morphOne(Seo::class, 'seoable');
     }
-    public function settingSocialMedia(): HasMany
-    {
-        return $this->hasMany(SettingSocialMedia::class);
-    }
+    // public function settingSocialMedia(): HasMany
+    // {
+    //     return $this->hasMany(SettingSocialMedia::class);
+    // }
 }

@@ -26,6 +26,10 @@
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.9.1/remixicon.min.css"
+    integrity="sha512-lHN4d2OM5VIvEl0e1JV7zw9/KGh4SKo6DjzjBmA4y0OrlxWnQJBmYjsJshPakEaoh3D0eLrtL+gsWEAoKfJbng=="
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+
 
 {{-- <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet"> --}}
 <link href="{{ asset('common/css/common-style.css') }}" rel="stylesheet" />

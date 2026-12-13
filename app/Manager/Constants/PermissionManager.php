@@ -28,7 +28,7 @@ class PermissionManager
             // 'blog'                      => ['view', 'create', 'edit', 'delete', 'show'],
             // 'page'                      => ['view', 'create', 'edit', 'delete', 'show'],
             // 'newsletter'                => ['view', 'create', 'edit', 'delete'],
-            // 'social-media'              => ['view', 'create', 'edit', 'delete'],
+            'social-media'              => ['view', 'create', 'edit', 'delete'],
             // 'settings'                  => ['view', 'edit'],
             // 'infrastructure-core-value' => ['view', 'create', 'edit', 'delete'],
             'role'                      => ['view', 'create', 'edit', 'delete'],

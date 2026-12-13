@@ -4,6 +4,7 @@ namespace App\Manager;
 
 use App\Models\Category;
 use App\Models\User;
+use BackedEnum;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -220,6 +221,16 @@ class ActivityLogManager
             }
         }
 
+        if ($fieldName === 'icon_type' && $model) {
+            $modelClass = get_class($model);
+            if (defined("{$modelClass}::ICON_TYPE_LIST")) {
+                $iconTypeList = constant("{$modelClass}::ICON_TYPE_LIST");
+                if (isset($iconTypeList[$value])) {
+                    return $iconTypeList[$value];
+                }
+            }
+            return (string) $value;
+        }
         // Format price fields
         // if (in_array($fieldName, ['price', 'new_price', 'old_price', 'amount']) && is_numeric($value)) {
         //     return '$' . number_format($value, 2);
@@ -230,29 +241,17 @@ class ActivityLogManager
         // }
 
 
-        // Format status field - try Product model if current model doesn't have it
-        if ($fieldName === 'status' || $fieldName === 'new_status' || $fieldName === 'old_status') {
-            // Try current model first
-            if ($model) {
-                $modelClass = get_class($model);
-                if (defined("{$modelClass}::STATUS_LIST")) {
-                    $statusList = constant("{$modelClass}::STATUS_LIST");
-                    if (isset($statusList[$value])) {
-                        return $statusList[$value];
-                    }
+        // Format status field using the enum cast defined on the model.
+        if (in_array($fieldName, ['status', 'new_status', 'old_status'], true)) {
+            $statusEnum = $model?->getCasts()['status'] ?? null;
+
+            if (is_string($statusEnum) && enum_exists($statusEnum) && is_subclass_of($statusEnum, BackedEnum::class)) {
+                $status = $statusEnum::tryFrom($value);
+
+                if ($status && method_exists($status, 'label')) {
+                    return $status->label();
                 }
             }
-
-            // Try Product model as fallback (for price planes and details)
-            // if (class_exists('App\Models\Product')) {
-            //     $productClass = 'App\Models\Product';
-            //     if (defined("{$productClass}::STATUS_LIST")) {
-            //         $statusList = constant("{$productClass}::STATUS_LIST");
-            //         if (isset($statusList[$value])) {
-            //             return $statusList[$value];
-            //         }
-            //     }
-            // }
 
             return (string) $value;
         }

@@ -6,6 +6,7 @@ namespace {{ namespace }};
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Spatie\Permission\Traits\HasRoles;
 use App\Manager\Constants\GlobalConstants;
 use App\Manager\ImageUploadManager;

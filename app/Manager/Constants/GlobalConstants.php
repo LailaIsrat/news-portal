@@ -6,7 +6,7 @@ class GlobalConstants
 {
     public const DEFAULT_CACHE_TIME = 60 * 60 * 24;
 
-    public const DEFAULT_PAGINATION = 20;
+    public const DEFAULT_PAGINATION = 50;
     public const AXIOS_RESULT_LIMIT = 100;
     public const SEARCH_SUGGESTION_LIMIT = 8;
     public const SEARCH_DEFAULT_PAGINATION = 20;
@@ -20,11 +20,11 @@ class GlobalConstants
 
 
 
-    public const STATUS_ACTIVE = 1;
-    public const STATUS_INACTIVE = 2;
+    public const ACTIVE = 1;
+    public const INACTIVE = 2;
 
     public const STATUS_COLOR_LIST = [
-        self::STATUS_ACTIVE   => 'badge text-success-style text-uppercase pt-2',
-        self::STATUS_INACTIVE => 'badge text-danger-style text-uppercase pt-2',
+        self::ACTIVE   => 'badge text-success-style text-uppercase pt-2',
+        self::INACTIVE => 'badge text-danger-style text-uppercase pt-2',
     ];
 }

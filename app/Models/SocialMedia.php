@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enum\CommonStatus;
 use App\Manager\Constants\GlobalConstants;
-use App\Manager\ImageUploadManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -28,12 +27,12 @@ class SocialMedia extends Model
         ];
     }
 
-    protected static function boot()
-    {
-        parent::boot();
-        SocialMedia::observe(SocialMediaObserver::class);
-    }
-
+    public const ICON_TYPE_FONT = 1;
+    public const ICON_TYPE_SVG = 2;
+    public const ICON_TYPE_LIST = [
+        self::ICON_TYPE_FONT => 'Font Icon',
+        self::ICON_TYPE_SVG => 'SVG Icon',
+    ];
     final public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -73,6 +72,8 @@ class SocialMedia extends Model
             'slug' => $request->input('slug'),
             'status' => $request->input('status'),
             'icon' => $request->input('icon'),
+            'svg_icon' => $request->input('svg_icon'),
+            'icon_type' => $request->input('icon_type'),
         ];
         if ($socialMedia) {
             $data['updated_by'] = Auth::id();
@@ -95,6 +96,7 @@ class SocialMedia extends Model
     public function deleteSocialMedia(SocialMedia $socialMedia): void
     {
         $socialMedia->activities()->delete();
+        $socialMedia->update(['deleted_by' => Auth::id()]);
         $socialMedia->delete();
     }
 
@@ -106,6 +108,10 @@ class SocialMedia extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by', 'id');
     }
 
     // public function getSocialMediaAssoc()

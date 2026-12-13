@@ -15,6 +15,9 @@ a {
 a:hover {
     color: var(--link-hover-color);
 }
+.theme-color {
+    color: var(--theme-color);
+}
 #layoutSidenav {
     display: flex;
 }
@@ -304,6 +307,11 @@ a:hover {
 }
 .sb-sidenav-light .sb-sidenav-footer {
     background-color: #e9ecef;
+}
+
+.form-control:focus,
+.form-select:focus {
+    box-shadow: none !important;
 }
 
 @media (min-width: 992px) {

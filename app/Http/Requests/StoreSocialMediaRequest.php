@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enum\CommonStatus;
+use App\Models\SocialMedia;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreSocialMediaRequest extends FormRequest
 {
@@ -23,16 +26,13 @@ class StoreSocialMediaRequest extends FormRequest
     {
         return [
             'name'    => 'required|string|max:255',
-            'slug'    => 'required|string|max:255|unique:table_name,slug',
-            //for update
-            //'slug'    => [
-              //  'required',
-              //  'string',
-              //  'max:255',
-               // Rule::unique('table_name', 'slug')->ignore($this->route('route_name')->id),
-            //],
-            'status'  => 'required|in:' . implode(',', array_keys(StoreSocialMediaRequest::STATUS_LIST)),
-            'image'   => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'slug'    => 'required|string|max:255|unique:social_media,slug',
+            'icon_type'  => 'required|in:' . implode(',', array_keys(SocialMedia::ICON_TYPE_LIST)),
+            'status'  => ['required', Rule::in(array_map(
+                static fn(CommonStatus $status): int => $status->value,
+                CommonStatus::cases(),
+            ))],
+            'icon'    => 'nullable|string|max:255',
         ];
     }
 }
