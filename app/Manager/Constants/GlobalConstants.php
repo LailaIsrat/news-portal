@@ -24,7 +24,7 @@ class GlobalConstants
     public const INACTIVE = 2;
 
     public const STATUS_COLOR_LIST = [
-        self::ACTIVE   => 'badge text-success-style text-uppercase pt-2',
-        self::INACTIVE => 'badge text-danger-style text-uppercase pt-2',
+        self::ACTIVE   => 'badge text-success-style text-uppercase py-1',
+        self::INACTIVE => 'badge text-danger-style text-uppercase py-1',
     ];
 }

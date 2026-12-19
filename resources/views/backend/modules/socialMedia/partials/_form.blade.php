@@ -1,52 +1,114 @@
 @php
     use App\Enum\CommonStatus;
+    use App\Models\SocialMedia;
+
+    $formPrefix = isset($socialMedia) ? 'edit-social-media-' . $socialMedia->id : 'create-social-media';
+    $selectedIconType = old('icon_type', $socialMedia->icon_type ?? null);
 @endphp
 
 <div class="mt-4 row">
     <div class="col-md-6">
         <div class="mb-4 custom-input-group">
-            {{ html()->label('Name', 'name')->class('form-label') }}
+            {{ html()->label('Name', $formPrefix . '-name')->class('form-label') }}
             <x-required />
-            {{ html()->text('name')->class('form-control ' . ($errors->has('name') ? ' is-invalid' : null))->placeholder('Name') }}
+            {{ html()->text('name', old('name', $socialMedia->name ?? null))->id($formPrefix . '-name')->class('form-control ' . ($errors->has('name') ? 'is-invalid' : ''))->placeholder('Name') }}
             @error('name')
                 <x-validation-error :message="$message" />
             @enderror
         </div>
     </div>
+
     <div class="col-md-6">
         <div class="mb-4 custom-input-group">
-            {{ html()->label('Slug', 'slug')->class('form-label') }}
-            {{ html()->text('slug')->class('form-control slug-input ' . ($errors->has('slug') ? ' is-invalid' : null))->placeholder('Slug')->attribute('data-slug-target', 'true') }}
+            {{ html()->label('Slug', $formPrefix . '-slug')->class('form-label') }}
+            {{ html()->text('slug', old('slug', $socialMedia->slug ?? null))->id($formPrefix . '-slug')->class('form-control slug-input ' . ($errors->has('slug') ? 'is-invalid' : ''))->placeholder('Slug')->attribute('data-slug-target', 'true') }}
             @error('slug')
                 <x-validation-error :message="$message" />
             @enderror
         </div>
     </div>
-    <div class="col-md-12">
-        <div class="mb-4 custom-input-group">
-            {{ html()->label('Icon', 'icon')->class('form-label') }}
-            <x-required />
-            <p class="mb-1"><span class="theme-color">This should be a <strong>Remix icon</strong> class like
-                    placeholder.</span></p>
 
-            {{ html()->text('icon')->class('form-control ' . ($errors->has('icon') ? ' is-invalid' : null))->placeholder('<i class="fas fa-corner-up-left"></i>') }}
-            @error('icon')
+    <div class="col-md-6">
+        <div class="mb-4 custom-input-group">
+            {{ html()->label('Icon Type', $formPrefix . '-icon-type')->class('form-label') }}
+            <x-required />
+            {{ html()->select('icon_type', SocialMedia::ICON_TYPE_LIST, $selectedIconType)->id($formPrefix . '-icon-type')->class('form-select icon-type-select ' . ($errors->has('icon_type') ? 'is-invalid' : ''))->placeholder('Select icon type')->attribute('required', true) }}
+            @error('icon_type')
                 <x-validation-error :message="$message" />
             @enderror
         </div>
     </div>
 
-    <div class="col-md-12">
+    <div class="col-md-6">
         <div class="mb-4 custom-input-group">
-            {{ html()->label('Status', 'status')->class('form-label') }}
+            {{ html()->label('Status', $formPrefix . '-status')->class('form-label') }}
             <x-required />
-            {{ html()->select('status', CommonStatus::options(), old('status', isset($socialMedia) ? $socialMedia->status->value : CommonStatus::ACTIVE->value))->id('status')->class('form-select ' . ($errors->has('status') ? 'is-invalid' : ''))->placeholder('Select status') }}
+            {{ html()->select('status', CommonStatus::options(), old('status', isset($socialMedia) ? $socialMedia->status->value : CommonStatus::ACTIVE->value))->id($formPrefix . '-status')->class('form-select ' . ($errors->has('status') ? 'is-invalid' : ''))->placeholder('Select status') }}
             @error('status')
                 <x-validation-error :message="$message" />
             @enderror
         </div>
     </div>
 
+    <div class="col-md-12 font-icon-fields" @if ((int) $selectedIconType !== SocialMedia::ICON_TYPE_FONT) style="display:none" @endif>
+        <div class="mb-4 custom-input-group">
+            {{ html()->label('Font Icon', $formPrefix . '-icon')->class('form-label') }}
+            <x-required />
+            <p class="mb-1"><span class="theme-color">Search or enter a Remix Icon class, such as <code>ri-facebook-line</code>.</span></p>
+            {{ html()->text('icon', old('icon', $socialMedia->icon ?? null))->id($formPrefix . '-icon')->class('form-control font-icon-input ' . ($errors->has('icon') ? 'is-invalid' : ''))->placeholder('ri-facebook-line')->attribute('list', $formPrefix . '-icon-options') }}
+            <datalist id="{{ $formPrefix }}-icon-options">
+                <option value="ri-facebook-line"></option>
+                <option value="ri-linkedin-line"></option>
+                <option value="ri-instagram-line"></option>
+                <option value="ri-youtube-line"></option>
+                <option value="ri-twitter-x-line"></option>
+                <option value="ri-tiktok-line"></option>
+            </datalist>
+            <div class="mt-2"><i class="font-icon-preview text-muted"></i></div>
+            @error('icon')
+                <x-validation-error :message="$message" />
+            @enderror
+        </div>
+    </div>
 
-
+    <div class="col-md-12 svg-icon-fields" @if ((int) $selectedIconType !== SocialMedia::ICON_TYPE_SVG) style="display:none" @endif>
+        <div class="mb-4 custom-input-group">
+            {{ html()->label('SVG Icon', $formPrefix . '-svg-icon')->class('form-label') }}
+            <x-required />
+            {{ html()->textarea('svg_icon', old('svg_icon', $socialMedia->svg_icon ?? null))->id($formPrefix . '-svg-icon')->class('form-control ' . ($errors->has('svg_icon') ? 'is-invalid' : ''))->attribute('rows', 6)->placeholder('<svg viewBox="0 0 24 24">...</svg>') }}
+            @error('svg_icon')
+                <x-validation-error :message="$message" />
+            @enderror
+        </div>
+    </div>
 </div>
+
+@once
+    @push('scripts')
+        <script @cspNonce>
+            $(function() {
+                function updateIconFields(select) {
+                    var form = $(select).closest('form');
+                    var isFontIcon = String($(select).val()) === '{{ SocialMedia::ICON_TYPE_FONT }}';
+                    form.find('.font-icon-fields').toggle(isFontIcon);
+                    form.find('.svg-icon-fields').toggle(!isFontIcon && String($(select).val()) === '{{ SocialMedia::ICON_TYPE_SVG }}');
+                }
+
+                $('.icon-type-select').each(function() {
+                    updateIconFields(this);
+                });
+
+                $(document).on('change', '.icon-type-select', function() {
+                    updateIconFields(this);
+                });
+
+                $(document).on('input', '.font-icon-input', function() {
+                    var preview = $(this).closest('form').find('.font-icon-preview');
+                    preview.attr('class', 'font-icon-preview text-muted ' + $(this).val());
+                });
+
+                $('.font-icon-input').trigger('input');
+            });
+        </script>
+    @endpush
+@endonce

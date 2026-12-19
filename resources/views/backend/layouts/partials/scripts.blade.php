@@ -29,13 +29,15 @@
         });
     }
 
-    tinymce.init({
-        selector: '.tinymce',
-        skin: "{{ cache()->get('theme') === 'dark' ? 'oxide-dark' : 'oxide' }}",
-        content_css: "{{ cache()->get('theme') === 'dark' ? 'dark' : '' }}",
-        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
-        toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
-    });
+    if (window.tinymce) {
+        window.tinymce.init({
+            selector: '.tinymce',
+            skin: "{{ cache()->get('theme') === 'dark' ? 'oxide-dark' : 'oxide' }}",
+            content_css: "{{ cache()->get('theme') === 'dark' ? 'dark' : '' }}",
+            plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+            toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+        });
+    }
 
     const resetFilters = () => {
         let url = new URL(window.location.href)
@@ -64,7 +66,15 @@
     }
     handlePerPageOnLoad()
 
-    $('.delete-btn').on('click', function(e) {
+    $(document).on('click', '.delete-btn', function(e) {
+        e.preventDefault();
+        const deleteButton = this;
+        const deleteForm = $(deleteButton).closest('form').get(0);
+
+        if (!deleteForm) {
+            return;
+        }
+
         Swal.fire({
             title: "Are you sure?",
             text: "You won't be able to revert this!",
@@ -76,7 +86,7 @@
             confirmButtonText: "Yes, delete it!"
         }).then((result) => {
             if (result.isConfirmed) {
-                $(this).closest('form').submit();
+                deleteForm.requestSubmit();
             }
         });
     })

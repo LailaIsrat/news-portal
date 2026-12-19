@@ -29,6 +29,8 @@
     --color-info-soft: #e7f0f6;
     --color-neutral-soft: #eef2f3;
 
+    --required-color: #ed3737;
+
     /* Typography ------------------------------------------------------------ */
     --font-family-base: "Segoe UI", Arial, Helvetica, sans-serif;
     --font-family-mono: "Consolas", "Courier New", monospace;
@@ -201,10 +203,10 @@ p,
 li {
     text-wrap: pretty;
 }
-
-p {
+/* this p is commented because its conflicts backend p  */
+/* p {
     margin-bottom: var(--space-4);
-}
+} */
 
 p:last-child,
 li:last-child {
@@ -227,6 +229,15 @@ strong {
 
 small {
     font-size: var(--font-size-sm);
+}
+
+.validation-error {
+    color: var(--required-color);
+}
+
+.required {
+    color: var(--required-color);
+    font-size: 9px;
 }
 /* ==========================================================================
    19. Reduced-motion and accessibility overrides

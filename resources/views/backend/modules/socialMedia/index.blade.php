@@ -58,7 +58,13 @@
                         <td>
                             <div class="d-flex align-items-center">
                                 <div class="flex-shrink-0">
-                                    <span><strong class="index-icon-style">{!! $socialMedia->icon !!}</strong></span>
+                                    <span class="index-icon-style">
+                                        @if ((int) $socialMedia->icon_type === App\Models\SocialMedia::ICON_TYPE_FONT)
+                                            <i class="{{ $socialMedia->icon }}" aria-hidden="true"></i>
+                                        @else
+                                            {!! $socialMedia->svg_icon !!}
+                                        @endif
+                                    </span>
                                 </div>
                                 <div class="flex-grow-1 ms-2">
                                     <strong>{{ $socialMedia->name }}</strong>
@@ -83,6 +89,15 @@
                         </td>
                         <td>
                             <ul class="gap-2 mb-0 list-unstyled d-flex align-item-center">
+                                @can('social-media.view')
+                                    <li>
+                                        <a class="p-0 bg-transparent border-0 btn" href="{{ route('social-media.show', $socialMedia->id) }}"
+                                            title="View Social Media">
+                                            <x-show-button-icon />
+                                        </a>
+                                    </li>
+                                @endcan
+
                                 @can('social-media.edit')
                                     <li>
                                         <button type="button" class="p-0 bg-transparent border-0 btn" data-bs-toggle="modal"
