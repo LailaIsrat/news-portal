@@ -18,10 +18,6 @@
                 </a>
 
 
-                @if (PermissionManager::canAccessModule('social-media'))
-                    <a class="nav-link {!! SidebarManager::isLinkActive('social-media') ? 'active' : '' !!}" href="{{ route('social-media.index') }}">Social
-                        Media</a>
-                @endif
                 <div class="sb-sidenav-menu-heading">Interface</div>
 
                 {{-- review --}}
@@ -56,12 +52,42 @@
                                 <a class="nav-link {!! SidebarManager::isLinkActive('role') ? 'active' : '' !!}" href="{{ route('role.index') }}">
                                     Roles
                                 </a>
-                                {{-- <a class="nav-link {!! SidebarManager::isLinkActive('role-assign') ? 'active' : '' !!}" href="{{ route('role-assign') }}"></i>
+                                <a class="nav-link {!! SidebarManager::isLinkActive('role-assign') ? 'active' : '' !!}" href="{{ route('role-assign') }}"></i>
                                     Assign Roles
-                                </a> --}}
+                                </a>
                                 <a class="nav-link {!! SidebarManager::isLinkActive('role-permission') ? 'active' : '' !!}" href="{{ route('role-permission.index') }}">
                                     Role Permissions
                                 </a>
+                            </nav>
+                        </div>
+                    </div>
+                @endif
+
+                @if (auth()->user()->hasRole(RoleExtended::ROLE_SUPER_ADMIN) || PermissionManager::canAccessModule('social-media') || PermissionManager::canAccessModule('tag') || PermissionManager::canAccessModule('reaction'))
+                    <div>
+                        <a class="nav-link {!! SidebarManager::isLinkActive('pre-requisite') ? 'active' : 'collapsed' !!}"
+                            href="#" data-bs-toggle="collapse" data-bs-target="#collapsePreRequisite"
+                            aria-expanded="{!! SidebarManager::isSectionActive('pre-requisite') ? 'true' : 'false' !!}"
+                            aria-controls="collapsePreRequisite">
+                            <div class="sb-nav-link-icon"><i class="ri-list-settings-line icon-color"></i></div>
+                            Pre-requisite
+                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                        </a>
+                        <div class="collapse {!! SidebarManager::isLinkActive('pre-requisite') ? 'show' : '' !!}"
+                            id="collapsePreRequisite" data-bs-parent="#sidenavAccordion">
+                            <nav class="sb-sidenav-menu-nested nav">
+                                @if (auth()->user()->hasRole(RoleExtended::ROLE_SUPER_ADMIN) || PermissionManager::canAccessModule('social-media'))
+                                    <a class="nav-link {!! SidebarManager::isLinkActive('social-media') ? 'active' : '' !!}"
+                                        href="{{ route('social-media.index') }}">Social Media</a>
+                                @endif
+                                @if (auth()->user()->hasRole(RoleExtended::ROLE_SUPER_ADMIN) || PermissionManager::canAccessModule('tag'))
+                                    <a class="nav-link {!! SidebarManager::isLinkActive('tag') ? 'active' : '' !!}"
+                                        href="{{ route('tag.index') }}">Tag</a>
+                                @endif
+                                @if (auth()->user()->hasRole(RoleExtended::ROLE_SUPER_ADMIN) || PermissionManager::canAccessModule('reaction'))
+                                    <a class="nav-link {!! SidebarManager::isLinkActive('reaction') ? 'active' : '' !!}"
+                                        href="{{ route('reaction.index') }}">Reaction</a>
+                                @endif
                             </nav>
                         </div>
                     </div>

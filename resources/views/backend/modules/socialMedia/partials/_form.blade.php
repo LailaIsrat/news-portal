@@ -64,7 +64,7 @@
                 <option value="ri-twitter-x-line"></option>
                 <option value="ri-tiktok-line"></option>
             </datalist>
-            <div class="mt-2"><i class="font-icon-preview text-muted"></i></div>
+            <div class="mt-2"><i class="font-icon-preview text-muted fs-3" aria-hidden="true"></i></div>
             @error('icon')
                 <x-validation-error :message="$message" />
             @enderror
@@ -76,6 +76,7 @@
             {{ html()->label('SVG Icon', $formPrefix . '-svg-icon')->class('form-label') }}
             <x-required />
             {{ html()->textarea('svg_icon', old('svg_icon', $socialMedia->svg_icon ?? null))->id($formPrefix . '-svg-icon')->class('form-control ' . ($errors->has('svg_icon') ? 'is-invalid' : ''))->attribute('rows', 6)->placeholder('<svg viewBox="0 0 24 24">...</svg>') }}
+            <div class="mt-3 p-3 border rounded bg-body-tertiary svg-icon-preview" aria-live="polite"></div>
             @error('svg_icon')
                 <x-validation-error :message="$message" />
             @enderror
@@ -104,10 +105,54 @@
 
                 $(document).on('input', '.font-icon-input', function() {
                     var preview = $(this).closest('form').find('.font-icon-preview');
-                    preview.attr('class', 'font-icon-preview text-muted ' + $(this).val());
+                    preview.attr('class', 'font-icon-preview text-muted fs-3 ' + $(this).val());
                 });
 
                 $('.font-icon-input').trigger('input');
+
+                function updateSvgPreview(textarea) {
+                    var preview = $(textarea).closest('form').find('.svg-icon-preview');
+                    if (!preview.length) {
+                        return;
+                    }
+                    var markup = $(textarea).val().trim();
+                    preview.empty();
+
+                    if (!markup) {
+                        preview.html('<span class="small text-muted">SVG preview will appear here.</span>');
+                        return;
+                    }
+
+                    var parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+                    var svg = parsed.documentElement;
+                    if (svg.localName !== 'svg' || parsed.querySelector('parsererror')) {
+                        preview.html('<span class="small text-danger">Enter valid SVG markup to preview it.</span>');
+                        return;
+                    }
+
+                    parsed.querySelectorAll('script, foreignObject, style').forEach(function(element) {
+                        element.remove();
+                    });
+                    [svg].concat(Array.from(parsed.querySelectorAll('*'))).forEach(function(element) {
+                        Array.from(element.attributes).forEach(function(attribute) {
+                            if (/^on/i.test(attribute.name) || /^(href|xlink:href)$/i.test(attribute.name)) {
+                                element.removeAttribute(attribute.name);
+                            }
+                        });
+                    });
+
+                    svg.setAttribute('width', '48');
+                    svg.setAttribute('height', '48');
+                    preview[0].appendChild(document.importNode(svg, true));
+                }
+
+                $(document).on('input', '[name="svg_icon"]', function() {
+                    updateSvgPreview(this);
+                });
+
+                $('[name="svg_icon"]').each(function() {
+                    updateSvgPreview(this);
+                });
             });
         </script>
     @endpush

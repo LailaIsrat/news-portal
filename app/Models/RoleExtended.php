@@ -108,7 +108,7 @@ class RoleExtended extends Role
 
     public function deleteRole(Role $role): void
     {
-        $role->activities()->delete();
+        // $role->activities()->delete();
         $role->permissions()->detach();
         DB::table('model_has_roles')->where('role_id', $role->id)->delete();
         $role->update(['deleted_by' => Auth::id()]);

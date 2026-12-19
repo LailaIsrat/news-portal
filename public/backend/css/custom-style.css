@@ -26,11 +26,16 @@ a:hover {
     box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg); */
 }
 th {
+    color: var(--theme-text) !important;
+    font-weight: var(--font-weight-600);
+}
+.table-thead-background th {
     text-align: inherit;
     text-align: -webkit-match-parent;
     color: var(--color-white) !important;
     font-weight: var(--font-weight-400);
 }
+
 .theme-color {
     color: var(--theme-color);
 }
@@ -447,6 +452,10 @@ th {
 .datatable-input,
 .form-select {
     background-color: var(--input-bg-color);
+}
+.form-check-input:checked {
+    background-color: var(--theme-color);
+    border-color: var(--theme-color);
 }
 .active > .page-link,
 .page-link.active {

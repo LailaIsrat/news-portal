@@ -24,14 +24,15 @@
                         <tbody>
                 @endif
                 <tr>
-                    <td class="fw-semibold text-uppercase text-muted">
+                    <td class="fw-semibold text-capitalize text-muted">
                         {{ str_replace(['-', '_'], ' ', $module) }}
                     </td>
                     <td>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach ($permissions as $permission)
                                 @if (in_array($permission->name, $rolePermissions))
-                                    <span class="badge  pt-2 text-dark pb-1 px-3" style="background:#36cda3;"><i
+                                    <span class="badge  py-2  px-3"
+                                        style="background-color: var(--input-bg-color);    color: var(--theme-color)"><i
                                             class="ri-check-line me-1"></i><strong>{{ $permission->name }}</strong></span>
                                 @else
                                     <span class="badge bg-light text-muted border pt-2 pb-1 px-3"><i

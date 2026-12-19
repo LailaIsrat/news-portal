@@ -44,7 +44,9 @@
                 <tr>
                     <th>SL</th>
                     <th>Name</th>
+                    <th>Icon Type</th>
                     <th>Status</th>
+                    <th>Icon</th>
                     <th>Date Time</th>
                     <th>Action</th>
                 </tr>
@@ -56,25 +58,26 @@
                             <x-serial :serial="$loop->iteration" :collection="$socialMedias" />
                         </th>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="flex-shrink-0">
-                                    <span class="index-icon-style">
-                                        @if ((int) $socialMedia->icon_type === App\Models\SocialMedia::ICON_TYPE_FONT)
-                                            <i class="{{ $socialMedia->icon }}" aria-hidden="true"></i>
-                                        @else
-                                            {!! $socialMedia->svg_icon !!}
-                                        @endif
-                                    </span>
-                                </div>
-                                <div class="flex-grow-1 ms-2">
-                                    <strong>{{ $socialMedia->name }}</strong>
-                                    <p class="text-success"> {{ $socialMedia->slug }}</p>
-                                </div>
-                            </div>
+                            <strong>{{ $socialMedia->name }}</strong>
+                            <p class="text-success mb-0">{{ $socialMedia->slug }}</p>
                         </td>
+                        <td>{{ App\Models\SocialMedia::ICON_TYPE_LIST[$socialMedia->icon_type] ?? 'Unknown' }}</td>
                         <td>
                             <span class="{{ GlobalConstants::STATUS_COLOR_LIST[$socialMedia->status->value] }}">
                                 {{ $socialMedia->status->label() }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="index-icon-style d-inline-flex align-items-center justify-content-center">
+                                @if ((int) $socialMedia->icon_type === App\Models\SocialMedia::ICON_TYPE_FONT)
+                                    @if (str_starts_with(trim((string) $socialMedia->icon), '<'))
+                                        {!! $socialMedia->icon !!}
+                                    @else
+                                        <i class="{{ $socialMedia->icon }} fs-4" aria-hidden="true"></i>
+                                    @endif
+                                @else
+                                    {!! $socialMedia->svg_icon !!}
+                                @endif
                             </span>
                         </td>
                         <td>
@@ -126,37 +129,6 @@
                         </td>
                     </tr>
 
-                    {{-- ********************* --}}
-                    @can('social-media.edit')
-                        <!-- Edit Modal -->
-                        <div class="modal fade" id="editSocialMediaModal{{ $socialMedia->id }}" tabindex="-1"
-                            aria-labelledby="editSocialMediaModalLabel{{ $socialMedia->id }}" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="editSocialMediaModalLabel{{ $socialMedia->id }}">
-                                            Edit Social Media
-                                        </h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        {{ html()->modelForm($socialMedia, 'PUT', route('social-media.update', $socialMedia->id))->acceptsFiles()->open() }}
-                                        @include('backend.modules.socialMedia.partials._form')
-                                        <div class="mt-4 row justify-content-center">
-                                            <div class="col-md-6">
-                                                <div class="d-grid">
-                                                    <x-update-button />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {{ html()->form()->close() }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endcan
-                    {{-- */********************** --}}
                 @empty
                     <tr>
                         <td colspan="12" class="text-center">
@@ -170,6 +142,28 @@
             <x-backend-pagination :collection="$socialMedias" />
         </span>
     </div>
+
+    @can('social-media.edit')
+        @foreach ($socialMedias as $socialMedia)
+            <div class="modal fade" id="editSocialMediaModal{{ $socialMedia->id }}" tabindex="-1"
+                aria-labelledby="editSocialMediaModalLabel{{ $socialMedia->id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="editSocialMediaModalLabel{{ $socialMedia->id }}">Edit Social Media</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            {{ html()->modelForm($socialMedia, 'PUT', route('social-media.update', $socialMedia->id))->acceptsFiles()->open() }}
+                            @include('backend.modules.socialMedia.partials._form')
+                            <div class="mt-4 d-grid"><x-update-button /></div>
+                            {{ html()->form()->close() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @endcan
 @endsection
 
 <x-activity-log-scripts />

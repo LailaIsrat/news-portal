@@ -7,7 +7,9 @@ use App\Models\User;
 use BackedEnum;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Spatie\Activitylog\Models\Activity;
 
 class ActivityLogManager
 {
@@ -15,26 +17,34 @@ class ActivityLogManager
      * Get activity logs for a given model instance.
      *
      * @param Model $model
-     * @return Collection
+     * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public static function getActivityLogs(Model $model): Collection
+    public static function getActivityLogs(Model $model, int $perPage = 10): LengthAwarePaginator
     {
         return $model->activities()
             ->with('causer')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($activity) use ($model) {
-                return [
-                    'id' => $activity->id,
-                    'description' => self::formatDescription($activity->description, $activity->event, $activity->subject),
-                    'event' => $activity->event,
-                    'causer' => $activity->causer ? $activity->causer->name : 'System',
-                    'properties' => $activity->properties,
-                    'created_at' => $activity->created_at->format('M d, Y h:i A'),
-                    'formatted_time' => $activity->created_at->diffForHumans(),
-                    'changes' => self::formatChanges($activity->properties, $model),
-                ];
-            });
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->through(static fn(Activity $activity): array => self::formatActivity($activity, $model));
+    }
+
+    /**
+     * Format a single activity record for the activity history UI.
+     *
+     * @return array<string, mixed>
+     */
+    public static function formatActivity(Activity $activity, Model $model): array
+    {
+        return [
+            'id' => $activity->id,
+            'description' => self::formatDescription($activity->description, $activity->event, $model),
+            'event' => $activity->event,
+            'causer' => $activity->causer ? $activity->causer->name : 'System',
+            'created_at' => $activity->created_at->format('M d, Y h:i A'),
+            'formatted_time' => $activity->created_at->diffForHumans(),
+            'changes' => self::formatChanges($activity->properties, $model),
+        ];
     }
 
     /**

@@ -95,7 +95,6 @@ class SocialMedia extends Model
 
     public function deleteSocialMedia(SocialMedia $socialMedia): void
     {
-        $socialMedia->activities()->delete();
         $socialMedia->update(['deleted_by' => Auth::id()]);
         $socialMedia->delete();
     }

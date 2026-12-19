@@ -21,11 +21,13 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
-                    <div class="activity-log-content" id="activityLogContent{{ $modelId }}">
+                    <div class="activity-log-container" id="activityLogContent{{ $modelId }}">
+                        <div class="activity-log-content">
                         <div class="text-center">
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
+                        </div>
                         </div>
                     </div>
                 </div>

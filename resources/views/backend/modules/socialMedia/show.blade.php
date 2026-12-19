@@ -7,54 +7,64 @@
 @section('content')
     <x-error-show />
 
-    <div class="mt-4 card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">{{ $socialMedia->name }}</h5>
-            <x-activity-log-button :model="'social-media'" :modelId="$socialMedia->id" :modelName="$socialMedia->name" />
-        </div>
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Name</dt>
-                <dd class="col-sm-9">{{ $socialMedia->name }}</dd>
+    <div class="card mt-4 border-0 shadow-sm">
+        <div class="card-body p-3 p-md-4">
+            <div class="row g-4 align-items-start">
+                <div class="col-12 col-md-4 col-lg-3">
+                    <div class="rounded-3 border bg-body-tertiary d-flex align-items-center justify-content-center p-4" style="min-height: 180px">
+                        @if ((int) $socialMedia->icon_type === SocialMedia::ICON_TYPE_FONT)
+                            @if (str_starts_with(trim((string) $socialMedia->icon), '<'))
+                                {!! $socialMedia->icon !!}
+                            @else
+                                <i class="{{ $socialMedia->icon }} display-4" aria-hidden="true"></i>
+                            @endif
+                        @else
+                            <span class="d-inline-flex align-items-center justify-content-center" style="width: 72px; height: 72px;">
+                                {!! $socialMedia->svg_icon !!}
+                            </span>
+                        @endif
+                    </div>
+                </div>
 
-                <dt class="col-sm-3">Slug</dt>
-                <dd class="col-sm-9">{{ $socialMedia->slug }}</dd>
+                <div class="col-12 col-md-8 col-lg-9">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+                        <div>
+                            <p class="text-muted text-uppercase small fw-semibold mb-1">Social media</p>
+                            <h1 class="h3 mb-1">{{ $socialMedia->name }}</h1>
+                            <p class="text-muted mb-0">{{ $socialMedia->slug }}</p>
+                        </div>
+                        <span class="align-self-start {{ GlobalConstants::STATUS_COLOR_LIST[$socialMedia->status?->value ?? 0] ?? 'badge bg-secondary' }}">
+                            {{ $socialMedia->status?->label() ?? 'Unknown' }}
+                        </span>
+                    </div>
 
-                <dt class="col-sm-3">Icon Type</dt>
-                <dd class="col-sm-9">{{ SocialMedia::ICON_TYPE_LIST[$socialMedia->icon_type] ?? 'Unknown' }}</dd>
+                    <hr class="my-4">
 
-                <dt class="col-sm-3">Icon</dt>
-                <dd class="col-sm-9">
-                    @if ((int) $socialMedia->icon_type === SocialMedia::ICON_TYPE_FONT)
-                        <i class="{{ $socialMedia->icon }} me-2" aria-hidden="true"></i>
-                        <code>{{ $socialMedia->icon }}</code>
-                    @else
-                        <span class="d-inline-block me-2" style="width: 2rem; height: 2rem;">{!! $socialMedia->svg_icon !!}</span>
-                        <pre class="mt-2"><code>{{ $socialMedia->svg_icon }}</code></pre>
-                    @endif
-                </dd>
+                    <dl class="row mb-0">
+                        <dt class="col-5 col-sm-4 text-muted fw-medium">Icon type</dt>
+                        <dd class="col-7 col-sm-8">{{ SocialMedia::ICON_TYPE_LIST[$socialMedia->icon_type] ?? 'Unknown' }}</dd>
 
-                <dt class="col-sm-3">Status</dt>
-                <dd class="col-sm-9">
-                    <span class="{{ GlobalConstants::STATUS_COLOR_LIST[$socialMedia->status?->value ?? 0] ?? '' }}">
-                        {{ $socialMedia->status?->label() ?? 'N/A' }}
-                    </span>
-                </dd>
+                        <dt class="col-5 col-sm-4 text-muted fw-medium">Icon value</dt>
+                        <dd class="col-7 col-sm-8 text-break">
+                            @if ((int) $socialMedia->icon_type === SocialMedia::ICON_TYPE_FONT)
+                                <code>{{ $socialMedia->icon }}</code>
+                            @else
+                                <code>{{ $socialMedia->svg_icon }}</code>
+                            @endif
+                        </dd>
 
-                <dt class="col-sm-3">Created By</dt>
-                <dd class="col-sm-9">{{ $socialMedia->createdBy?->name ?? 'System' }}</dd>
+                        <dt class="col-5 col-sm-4 text-muted fw-medium">Created</dt>
+                        <dd class="col-7 col-sm-8">{{ $socialMedia->createdBy?->name ?? 'System' }} · {{ $socialMedia->created_at?->toDayDateTimeString() ?? 'N/A' }}</dd>
 
-                <dt class="col-sm-3">Created At</dt>
-                <dd class="col-sm-9">{{ $socialMedia->created_at?->toDayDateTimeString() ?? 'N/A' }}</dd>
-
-                <dt class="col-sm-3">Updated By</dt>
-                <dd class="col-sm-9">{{ $socialMedia->updatedBy?->name ?? 'N/A' }}</dd>
-
-                <dt class="col-sm-3">Updated At</dt>
-                <dd class="col-sm-9">{{ $socialMedia->updated_at?->toDayDateTimeString() ?? 'N/A' }}</dd>
-            </dl>
+                        <dt class="col-5 col-sm-4 text-muted fw-medium">Last updated</dt>
+                        <dd class="col-7 col-sm-8">{{ $socialMedia->updatedBy?->name ?? 'Not updated' }} · {{ $socialMedia->updated_at?->toDayDateTimeString() ?? 'N/A' }}</dd>
+                    </dl>
+                </div>
+            </div>
         </div>
     </div>
+
+    <x-activity-log-history :model="'social-media'" :modelId="$socialMedia->id" :modelName="$socialMedia->name" />
 @endsection
 
 <x-activity-log-scripts />
